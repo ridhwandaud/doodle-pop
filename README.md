@@ -1,56 +1,108 @@
-# Welcome to your Expo app 👋
+# DoodlePop 🎨
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A playful, fast meme-making canvas for phones. Think classic Paint, redesigned for one-thumb use.
 
-## Get started
+Start from a blank canvas or a photo, scribble on it, slap on bold outlined text and stickers, then export and share. The app opens straight into a canvas you can draw on.
 
-1. Install dependencies
+## Features
 
-   ```bash
-   npm install
-   ```
+- **Canvas presets:** 1:1 post, 4:5 feed, 9:16 story, 16:9 wide and 4:3 classic.
+- **Photo import:** pick an image from your library. On a blank canvas, DoodlePop picks the closest aspect ratio for you. Drag and pinch in **Crop** to frame the photo.
+- **Draw:** freehand brush with 9 colours and 4 sizes. Strokes are drawn on the UI thread, so the line keeps up with your finger.
+- **Text:** add, edit, move, resize, rotate and delete text. Four styles:
+  - **Meme:** Anton font, uppercase, outlined.
+  - **Label:** text on a solid box.
+  - **Pop:** text with a hard drop shadow.
+  - **Plain:** no effects.
 
-2. Start the app
+  Your first caption goes at the top of the canvas and the second at the bottom, the classic meme layout.
+- **Stickers:** vector arrows, speech/thought/shout bubbles, shapes (circle-it ring, star, heart, burst, sparkle, censor bar) and emoji reactions. You can recolour the vector stickers.
+- **Editing items:** tap an item to select it. Drag it to move it, and drag the corner handle to resize and rotate it, or pinch and twist with two fingers. Rotation snaps to 90° angles. You can also duplicate an item, bring it to the front, or delete it.
+- **Undo / redo:** every edit can be undone, up to 100 steps back.
+- **Export:** full-resolution PNG, 1080 px wide. Save it to Photos or open the native share sheet.
+- **Autosave:** projects save on the device as you work. **My memes** lists your saved projects with thumbnails. Long-press a project there to delete it.
+- **Privacy:** imported photos and projects never leave the device. Images only go out when you tap Save or Share. Saving asks for add-only photo access.
 
-   ```bash
-   npx expo start
-   ```
+## Getting started
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+This project uses **Yarn** and **Expo SDK 58**.
 
 ```bash
-npm run reset-project
+yarn install
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+```bash
+npx expo start
+```
 
-### Other setup steps
+Then press `i` for the iOS Simulator or `a` for an Android emulator, or scan the QR code with [Expo Go](https://expo.dev/go). Every native module DoodlePop uses ships with Expo Go, so you don't need a development build to try it.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+### Checks
 
-## Learn more
+```bash
+npx tsc --noEmit
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npx expo lint
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx expo-doctor
+```
 
-## Join the community
+### Adding dependencies
 
-Join our community of developers creating universal apps.
+Always use `npx expo install <package>` so you get versions that work with SDK 58. See [AGENTS.md](AGENTS.md) for project conventions.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Project structure
+
+```
+src/
+  app/                      Expo Router screens
+    _layout.tsx             Root stack, fonts, gesture root
+    index.tsx               Editor (the home screen)
+    projects.tsx            "My memes" gallery (modal)
+  editor/
+    model.ts                Document types, canvas presets, geometry helpers
+    actions.ts              Every edit as a pure Action -> Doc reducer
+    history.ts              Snapshot undo/redo
+    store.ts                Editor session store + debounced autosave
+    export.ts               PNG/thumbnail capture, Save to Photos, Share
+  storage/projects.ts       On-device project files (expo-file-system)
+  components/
+    canvas/                 Canvas renderer, gesture stage, meme text, stickers
+    editor/                 Toolbar, tool panels, text editor, export sheet
+    ui/                     Buttons, swatches, chips, toast
+  theme/                    Colours, spacing, fonts
+```
+
+## How it works
+
+- **Document model.** A meme is one plain, JSON-serialisable `Doc`. It holds the canvas size, background colour, an optional photo, and a z-ordered list of `stroke`, `text` and `sticker` elements. Positions are in document units: the canvas is always 1080 wide. Export resolution therefore doesn't depend on the screen.
+- **Edits are actions.** Every change goes through `applyAction(doc, action)`. Undo/redo just keeps earlier `Doc` snapshots. Gestures update a draft while your finger moves and commit a single action when it lifts. One drag is therefore one undo step.
+- **Built to extend.** Layers or frame-by-frame animation would add new action types and fields to `Doc`. History, rendering and storage would not need to change.
+- **Rendering.** The renderer is a plain view tree. Strokes are drawn with `react-native-svg`. Text and stickers are positioned views sized at their final pixel size, so they stay sharp. Export uses `react-native-view-shot` to capture just the canvas view, so selection outlines and other editor UI never end up in the image.
+- **Storage.** Each project lives in `documents/projects/<id>/`:
+  - `project.json`, the document plus metadata.
+  - A thumbnail.
+  - An `assets/` folder with copies of imported photos. The doc refers to them by file name, never by absolute path.
+
+  Saves write to a temp file and then move it into place, so a crash can't leave a half-written project.
+
+## Tech
+
+Expo SDK 58 · React Native 0.88 · React 19 (React Compiler on) · Expo Router · Reanimated 4 + Worklets · Gesture Handler 3 · react-native-svg · react-native-view-shot · expo-image-picker · expo-media-library · expo-sharing · expo-file-system · expo-haptics · Anton via `@expo-google-fonts/anton`
+
+## Status
+
+This is the MVP. It has been tested on the iOS Simulator (iPhone 17, Expo Go): drawing, text, move/resize/rotate, undo/redo, export, Save to Photos and autosave.
+
+Not yet tested:
+- Android.
+- The share sheet.
+- The Crop panel.
+- Two-finger gestures.
+- The "photo access denied" flow.
+
+The app uses light mode only.
