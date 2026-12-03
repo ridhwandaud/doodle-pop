@@ -4,6 +4,23 @@ A playful, fast meme-making canvas for phones. Think classic Paint, redesigned f
 
 Start from a blank canvas or a photo, scribble on it, slap on bold outlined text and stickers, then export and share. The app opens straight into a canvas you can draw on.
 
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/01-blank-canvas.png" width="180" alt="Blank canvas with the empty state and drawing tools" /></td>
+    <td align="center"><img src="docs/screenshots/02-draw.png" width="180" alt="A finished meme with outlined captions, an emoji sticker and red doodles" /></td>
+    <td align="center"><img src="docs/screenshots/03-text-editor.png" width="180" alt="Text editor with live meme-style preview, style chips and colours" /></td>
+    <td align="center"><img src="docs/screenshots/04-stickers.png" width="180" alt="Sticker panel showing speech, thought, shout and caption bubbles" /></td>
+    <td align="center"><img src="docs/screenshots/05-export.png" width="180" alt="Export sheet with a preview, Save to Photos and Share" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Open straight to a canvas</sub></td>
+    <td align="center"><sub>Draw, caption, stick</sub></td>
+    <td align="center"><sub>Bold meme text</sub></td>
+    <td align="center"><sub>Built-in stickers</sub></td>
+    <td align="center"><sub>Save or share</sub></td>
+  </tr>
+</table>
+
 ## Features
 
 - **Canvas presets:** 1:1 post, 4:5 feed, 9:16 story, 16:9 wide and 4:3 classic.
